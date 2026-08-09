@@ -129,13 +129,13 @@ input,select,textarea,button{width:100%;font:inherit}
 .nav__burger.is-open span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
 
 .mobile-menu{
-  position:fixed;inset:0;z-index:75;background:var(--bg);
+  position:fixed;inset:0;z-index:75;background:rgba(6,8,11,.72);backdrop-filter:blur(22px) saturate(1.1);-webkit-backdrop-filter:blur(22px) saturate(1.1);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;
   opacity:0;visibility:hidden;transform:translateY(-8px);
   transition:opacity .3s ease,visibility 0s linear .3s,transform .3s ease;
 }
 .mobile-menu.is-open{opacity:1;visibility:visible;transform:translateY(0);transition:opacity .3s ease,visibility 0s linear 0s,transform .3s ease}
-.mobile-menu a{font-family:var(--display);font-weight:700;font-size:32px;text-transform:uppercase;color:var(--ink)}
+.mobile-menu a{font-family:var(--display);font-weight:700;font-size:32px;text-transform:uppercase;color:var(--ink);text-shadow:0 2px 20px rgba(0,0,0,.6)}
 .mobile-menu a:hover{color:var(--accent)}
 .mobile-menu__status{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);display:flex;align-items:center;gap:8px;margin-top:8px}
 
@@ -143,8 +143,8 @@ input,select,textarea,button{width:100%;font:inherit}
    HERO
    ============================================================ */
 .hero{
-  min-height:100svh;display:grid;place-items:center;text-align:center;
-  padding:120px var(--pad) 60px;
+  min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:120px var(--pad) 60px;gap:clamp(30px,6vh,56px);
 }
 .hero__inner{max-width:1180px}
 .hero__kicker{
@@ -172,9 +172,11 @@ input,select,textarea,button{width:100%;font:inherit}
   animation:rise 1s 1.05s var(--ease) both;
 }
 .hero__scroll{
-  font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;
-  color:var(--ink-5);margin-top:clamp(30px,5vh,56px);animation:float 2.6s ease-in-out infinite;
+  font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--ink-2);animation:float 2.6s ease-in-out infinite, fade 1s 1.3s both;
+  display:flex;align-items:center;gap:8px;
 }
+.hero__scroll::before{content:"";width:16px;height:1px;background:var(--accent)}
 
 .btn{
   padding:15px 28px;font-family:var(--mono);font-size:11px;
@@ -405,7 +407,10 @@ html,body{overflow-x:hidden}
   .stats{grid-template-columns:1fr}
   .stat{border-right:0;border-bottom:1px solid var(--line)}
   .form__row,.footer__cols{grid-template-columns:1fr}
-  .hero{text-align:left;place-items:start center}
+  .hero{text-align:left;align-items:flex-start;justify-content:flex-start;padding-top:130px;gap:clamp(26px,5vh,44px)}
+  .hero__rule{margin-left:0}
+  .hero__lede{margin-left:0}
+  .hero__cta{justify-content:flex-start}
 }
 @media (max-width: 480px){
   :root{--pad:16px}
