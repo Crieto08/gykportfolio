@@ -5,6 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Gyula Komróczki — Senior 3D Generalist / 2D Animator</title>
 <meta name="description" content="3D artist creating real-time visuals and 2D animation for live events and installations." />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2306080B'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='26' font-weight='700' fill='%2335C4C9' text-anchor='middle'%3EGK%3C/text%3E%3C/svg%3E" />
+<meta name="theme-color" content="#06080B" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Gyula Komróczki — Senior 3D Generalist / 2D Animator" />
+<meta property="og:description" content="Real-time 3D visuals and 2D animation for live events, installations, automotive and game production." />
+<meta property="og:image" content="https://crieto08.github.io/gykportfolio/img/og-image.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:url" content="https://crieto08.github.io/gykportfolio/" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Gyula Komróczki — Senior 3D Generalist / 2D Animator" />
+<meta name="twitter:description" content="Real-time 3D visuals and 2D animation for live events, installations, automotive and game production." />
+<meta name="twitter:image" content="https://crieto08.github.io/gykportfolio/img/og-image.jpg" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;900&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
@@ -92,6 +105,31 @@ input,select,textarea,button{width:100%;font:inherit}
 .vignette{
   position:fixed;inset:0;z-index:1;pointer-events:none;
   background:radial-gradient(115% 85% at 50% 42%, rgba(6,8,11,.34) 0%, rgba(6,8,11,.7) 46%, rgba(6,8,11,.94) 100%);
+}
+.loader{
+  position:fixed;inset:0;z-index:200;background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;
+  transition:opacity .6s ease,visibility 0s linear .6s;
+}
+.loader.is-done{opacity:0;visibility:hidden}
+.loader__mark{
+  font-family:var(--display);font-weight:900;font-size:15px;letter-spacing:.08em;
+  width:52px;height:52px;border:1px solid var(--line);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;color:var(--ink);
+  animation:loaderPulse 1.8s ease-in-out infinite;
+}
+.loader__bar{width:160px;height:1px;background:var(--line);overflow:hidden}
+.loader__bar span{
+  display:block;width:40%;height:100%;background:var(--accent);
+  animation:loaderSlide 1.1s ease-in-out infinite;
+}
+.loader__label{
+  font-family:var(--mono);font-size:10px;letter-spacing:.3em;color:var(--ink-3);
+}
+@keyframes loaderPulse{0%,100%{border-color:var(--line)}50%{border-color:var(--accent)}}
+@keyframes loaderSlide{0%{transform:translateX(-120%)}100%{transform:translateX(360%)}}
+@media (prefers-reduced-motion: reduce){
+  .loader__mark,.loader__bar span{animation:none}
 }
 .progress{
   position:fixed;top:0;left:0;right:0;height:2px;z-index:90;
@@ -326,7 +364,9 @@ input,select,textarea,button{width:100%;font:inherit}
 .skill__h{font-family:var(--display);font-weight:700;font-size:27px;text-transform:uppercase;line-height:1.05}
 .skill p{margin:0;font-size:14px;line-height:1.6;color:var(--ink-3);text-wrap:pretty}
 .skill__tools{display:flex;gap:8px;margin-top:auto;padding-top:12px}
-.tool{width:32px;height:32px;display:grid;place-items:center;font-family:var(--mono);font-size:11px;color:#fff}
+.tool{width:36px;height:36px;border-radius:9px;overflow:hidden;flex:none;background:transparent}
+.tool img{width:100%;height:100%;object-fit:cover;display:block}
+.tool--dark img{object-fit:contain;padding:7px;box-sizing:border-box}
 
 /* ============================================================
    CONTACT
@@ -426,6 +466,12 @@ html,body{overflow-x:hidden}
 }</style>
 </head>
 <body>
+
+<div class="loader" id="loader">
+  <div class="loader__mark">GK</div>
+  <div class="loader__bar"><span></span></div>
+  <div class="loader__label">LOADING</div>
+</div>
 
 <canvas id="bg"></canvas>
 <div class="vignette"></div>
@@ -569,32 +615,32 @@ html,body{overflow-x:hidden}
         <div class="skill__h">Real-time Visualization</div>
         <p>Interactive, real-time 3D builds for installations, live events and large-format displays.</p>
         <div class="skill__tools">
-          <span class="tool" style="background:#4A4A4A">UE</span>
-          <span class="tool" style="background:#2E6FE0">TM</span>
+          <span class="tool tool--dark" style="background:#0E1128" title="Unreal Engine"><img src="img/logos/unreal.png" alt="Unreal Engine"></span>
+          <span class="tool tool--dark" style="background:#1B5FA8" title="Twinmotion"><img src="img/logos/twinmotion.png" alt="Twinmotion"></span>
         </div>
       </div>
       <div class="skill reveal">
         <div class="skill__h">2D Animation &amp; Motion</div>
         <p>Frame-by-frame animation and motion graphics for exhibitions, advertising and games.</p>
         <div class="skill__tools">
-          <span class="tool" style="background:#7A5FE0">Ae</span>
-          <span class="tool" style="background:#E07A1F">Ai</span>
+          <span class="tool" title="After Effects"><img src="img/logos/aftereffects.png" alt="After Effects"></span>
+          <span class="tool" title="Illustrator"><img src="img/logos/illustrator.png" alt="Illustrator"></span>
         </div>
       </div>
       <div class="skill reveal">
         <div class="skill__h">Look Development &amp; Texturing</div>
         <p>Material, texture and lighting work that holds up in close-up render and real-time alike.</p>
         <div class="skill__tools">
-          <span class="tool" style="background:#E8850D">Bl</span>
-          <span class="tool" style="background:#0FA3A3">SP</span>
+          <span class="tool tool--dark" style="background:#1a1a1a" title="Blender"><img src="img/logos/blender.png" alt="Blender"></span>
+          <span class="tool" title="Substance 3D Painter"><img src="img/logos/substance.png" alt="Substance 3D Painter"></span>
         </div>
       </div>
       <div class="skill reveal">
         <div class="skill__h">Design &amp; Production Support</div>
         <p>Compositing, layout and asset prep that keep the pipeline moving from concept to delivery.</p>
         <div class="skill__tools">
-          <span class="tool" style="background:#1F6FE0">Ps</span>
-          <span class="tool" style="background:#E0507A">Fg</span>
+          <span class="tool" title="Photoshop"><img src="img/logos/photoshop.png" alt="Photoshop"></span>
+          <span class="tool" title="Figma"><img src="img/logos/figma.png" alt="Figma"></span>
         </div>
       </div>
     </div>
@@ -677,6 +723,23 @@ html,body{overflow-x:hidden}
      CONTENT DATA + UI
      ============================================================ -->
 <script>
+/* ---- loading screen ---- */
+const loaderEl = document.getElementById('loader');
+const LOADER_MIN_MS = 5000;
+const loaderStart = Date.now();
+function hideLoader(){
+  if (!loaderEl) return;
+  loaderEl.classList.add('is-done');
+  setTimeout(() => loaderEl.remove(), 700);
+}
+function armHideLoader(){
+  const elapsed = Date.now() - loaderStart;
+  const remaining = Math.max(0, LOADER_MIN_MS - elapsed);
+  setTimeout(hideLoader, remaining);
+}
+window.addEventListener('load', armHideLoader);
+setTimeout(armHideLoader, LOADER_MIN_MS + 3000); // safety net if 'load' never fires
+
 const PROJECTS = [
   {num:'01', tag:'Museum installation',   title:'National Aquarium — Abu Dhabi',        role:'3D / Motion — Interactive exhibition animation',      img:'img/aquarium.jpg',    href:'https://www.artstation.com/artwork/044nJ5', desc:'Interactive projection and animation for a jungle-themed exhibit at the National Aquarium Abu Dhabi.'},
   {num:'02', tag:'Museum installation',   title:'Lullabies — A Journey Through Song',   role:'2D Animator — Sole animator, Abu Dhabi',              img:'img/lullabies.jpg',   href:'https://www.artstation.com/artwork/Dvv5RE', desc:'Sole animator responsible for all 2D animation on a museum exhibition exploring lullabies across cultures, Oct 2022 – Feb 2023.'},
