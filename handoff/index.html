@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Gyula Komróczki — Senior 3D Generalist / 2D Animator</title>
+<meta name="description" content="3D artist creating real-time visuals and 2D animation for live events and installations." />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2306080B'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='26' font-weight='700' fill='%2335C4C9' text-anchor='middle'%3EGK%3C/text%3E%3C/svg%3E" />
+<meta name="theme-color" content="#06080B" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Gyula Komróczki — Senior 3D Generalist / 2D Animator" />
+<meta property="og:description" content="Real-time 3D visuals and 2D animation for live events, installations, automotive and game production." />
+<meta property="og:image" content="https://crieto08.github.io/gykportfolio/img/og-image.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:url" content="https://crieto08.github.io/gykportfolio/" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Gyula Komróczki — Senior 3D Generalist / 2D Animator" />
+<meta name="twitter:description" content="Real-time 3D visuals and 2D animation for live events, installations, automotive and game production." />
+<meta name="twitter:image" content="https://crieto08.github.io/gykportfolio/img/og-image.jpg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;900&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<script type="importmap">
+{"imports":{"three":"https://esm.sh/three@0.169.0","three/addons/":"https://esm.sh/three@0.169.0/examples/jsm/"}}
+</script>
+<style>
+/* ============================================================
+   TOKENS
+   ============================================================ */
+:root{
+  --bg:#06080B;
+  --panel:rgba(11,14,19,.6);
+  --ink:#EAEEF3;
+  --ink-2:#A3AEBB;
+  --ink-3:#8B96A3;
+  --ink-4:#78838F;
+  --ink-5:#4C5765;
+  --accent:#35C4C9;
+  --accent-hi:#8CEEF1;
+  --accent-2:#C43BE8;
+  --line:rgba(255,255,255,.09);
+  --line-2:#24303C;
+
+  --display:'Big Shoulders Display', sans-serif;
+  --mono:'IBM Plex Mono', monospace;
+  --sans:'IBM Plex Sans', sans-serif;
+
+  --pad:clamp(18px, 4vw, 52px);
+  --maxw:1400px;
+  --section-y:clamp(90px, 15vh, 190px);
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+
+/* ============================================================
+   BASE
+   ============================================================ */
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:var(--sans);-webkit-font-smoothing:antialiased;
+}
+img{display:block;max-width:100%}
+a{color:var(--accent);text-decoration:none;transition:color .3s ease}
+a:hover{color:var(--accent-hi)}
+input,select,textarea,button{width:100%;font:inherit}
+::selection{background:var(--accent);color:var(--bg)}
+
+.wrap{max-width:var(--maxw);margin:0 auto;padding-inline:var(--pad)}
+.mono{font-family:var(--mono);text-transform:uppercase;letter-spacing:.16em}
+.eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:26px}
+.h2{
+  font-family:var(--display);font-weight:700;
+  font-size:clamp(40px, 6vw, 100px);line-height:.95;
+  margin:0 0 clamp(30px,5vh,56px);text-transform:uppercase;
+}
+
+/* ============================================================
+   ANIMATION
+   ============================================================ */
+@keyframes rise{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
+@keyframes mask{from{clip-path:inset(-30% 0 105% 0)}to{clip-path:inset(-30% 0 -10% 0)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes marq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes blip{0%,100%{opacity:1}50%{opacity:.15}}
+@keyframes bar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes line{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+/* scroll-driven reveals; see the JS fallback for browsers without scroll timelines */
+.reveal{animation:rise .9s var(--ease) both;animation-timeline:view();animation-range:entry 0% entry 60%}
+.reveal-mask{animation:mask 1.1s var(--ease) both;animation-timeline:view();animation-range:entry 0% entry 55%}
+.no-scroll-timeline .reveal,
+.no-scroll-timeline .reveal-mask{animation:none;opacity:1;clip-path:none;transform:none}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation:none !important;transition:none !important}
+}
+
+/* ============================================================
+   BACKGROUND LAYERS
+   ============================================================ */
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.vignette{
+  position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(115% 85% at 50% 42%, rgba(6,8,11,.34) 0%, rgba(6,8,11,.7) 46%, rgba(6,8,11,.94) 100%);
+}
+.progress{
+  position:fixed;top:0;left:0;right:0;height:2px;z-index:90;
+  background:var(--accent);transform-origin:0 50%;
+  animation:bar linear both;animation-timeline:scroll(root);
+}
+.page{position:relative;z-index:2}
+
+/* ============================================================
+   NAV
+   ============================================================ */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:80;
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+  padding:18px var(--pad);
+  font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  background:linear-gradient(180deg, rgba(6,8,11,.8), rgba(6,8,11,0));
+  backdrop-filter:blur(10px);
+}
+.nav__brand{color:var(--ink)}
+.nav__links{display:flex;gap:clamp(12px,2.2vw,30px)}
+.nav__links a{color:var(--ink-4)}
+.nav__links a:hover{color:var(--accent)}
+.nav__status{display:flex;align-items:center;gap:8px;color:var(--accent);white-space:nowrap}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:blip 2s ease-in-out infinite}
+
+.nav__burger{
+  display:none;flex:none;width:34px;height:34px;
+  flex-direction:column;justify-content:center;gap:5px;
+  background:none;border:none;cursor:pointer;padding:0;
+}
+.nav__burger span{display:block;width:100%;height:1.5px;background:var(--ink);transition:transform .3s ease,opacity .3s ease}
+.nav__burger.is-open span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
+.nav__burger.is-open span:nth-child(2){opacity:0}
+.nav__burger.is-open span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
+
+.mobile-menu{
+  position:fixed;inset:0;z-index:75;background:rgba(6,8,11,.72);backdrop-filter:blur(22px) saturate(1.1);-webkit-backdrop-filter:blur(22px) saturate(1.1);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;
+  opacity:0;visibility:hidden;transform:translateY(-8px);
+  transition:opacity .3s ease,visibility 0s linear .3s,transform .3s ease;
+}
+.mobile-menu.is-open{opacity:1;visibility:visible;transform:translateY(0);transition:opacity .3s ease,visibility 0s linear 0s,transform .3s ease}
+.mobile-menu a{font-family:var(--display);font-weight:700;font-size:32px;text-transform:uppercase;color:var(--ink);text-shadow:0 2px 20px rgba(0,0,0,.6)}
+.mobile-menu a:hover{color:var(--accent)}
+.mobile-menu__status{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);display:flex;align-items:center;gap:8px;margin-top:8px}
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero{
+  min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:120px var(--pad) 60px;gap:clamp(30px,6vh,56px);
+}
+.hero__inner{max-width:1180px}
+.hero__kicker{
+  font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--accent);animation:fade 1s .2s both;
+}
+.hero__title{
+  font-family:var(--display);font-weight:900;
+  font-size:clamp(58px,14vw,230px);line-height:.9;letter-spacing:-.02em;
+  margin:26px 0 0;text-transform:uppercase;
+}
+.hero__title span{display:block;animation:mask 1.1s .25s var(--ease) both}
+.hero__title span:last-child{animation-delay:.42s}
+.hero__rule{
+  height:1px;background:var(--accent);transform-origin:50% 50%;
+  margin:34px auto;max-width:520px;animation:line 1.2s .8s var(--ease) both;
+}
+.hero__lede{
+  max-width:66ch;margin:0 auto;font-size:clamp(15px,1.15vw,18px);line-height:1.65;
+  color:var(--ink-2);text-wrap:pretty;animation:rise 1s .9s var(--ease) both;
+}
+.hero__lede b{color:var(--ink);font-weight:500}
+.hero__cta{
+  display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:36px;
+  animation:rise 1s 1.05s var(--ease) both;
+}
+.hero__scroll{
+  font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--ink-2);animation:float 2.6s ease-in-out infinite, fade 1s 1.3s both;
+  display:flex;align-items:center;gap:8px;
+}
+.hero__scroll::before{content:"";width:16px;height:1px;background:var(--accent)}
+
+.btn{
+  padding:15px 28px;font-family:var(--mono);font-size:11px;
+  letter-spacing:.14em;text-transform:uppercase;
+}
+.btn--solid{background:var(--accent);color:var(--bg)}
+.btn--solid:hover{background:var(--accent-hi);color:var(--bg)}
+.btn--ghost{border:1px solid var(--line-2);color:var(--ink);backdrop-filter:blur(6px)}
+.btn--ghost:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ============================================================
+   STATS
+   ============================================================ */
+.stats{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  max-width:var(--maxw);margin:0 auto;
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  backdrop-filter:blur(3px);
+}
+.stat{padding:clamp(20px,3vw,36px) clamp(16px,3vw,36px);border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat__n{font-family:var(--display);font-weight:700;font-size:clamp(32px,4vw,56px);line-height:1}
+.stat:first-child .stat__n{color:var(--accent)}
+.stat__l{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-4);margin-top:8px}
+
+/* ============================================================
+   ABOUT
+   ============================================================ */
+.about{padding-block:var(--section-y)}
+.about__grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:center}
+.about__photo{overflow:hidden}
+.about__photo img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:60% 24%;filter:contrast(1.05) saturate(.85)}
+.about__h{font-family:var(--display);font-weight:700;font-size:clamp(38px,5.4vw,88px);line-height:.95;margin:0 0 28px;text-transform:uppercase}
+.about__p{font-size:clamp(15px,1.25vw,19px);line-height:1.65;color:var(--ink-2);margin:0 0 32px;text-wrap:pretty}
+.about__p b{color:#fff;font-weight:500}
+.facts>div{padding:16px 0;border-top:1px solid var(--line)}
+.facts>div:last-child{border-bottom:1px solid var(--line)}
+.facts dt,.fact__k{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-4)}
+.fact__v{font-size:15px;margin-top:6px}
+
+/* ============================================================
+   MARQUEE
+   ============================================================ */
+.marquee{
+  overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  padding:16px 0;backdrop-filter:blur(3px);
+}
+.marquee__track{
+  display:flex;gap:32px;width:max-content;animation:marq 40s linear infinite;
+  font-family:var(--display);font-weight:500;font-size:26px;text-transform:uppercase;
+  letter-spacing:.04em;color:var(--ink-5);white-space:nowrap;
+}
+.marquee__track i{color:var(--accent);font-style:normal}
+
+/* ============================================================
+   WORK — collapsible category groups
+   ============================================================ */
+.work{padding-block:var(--section-y)}
+.work .h2{max-width:18ch;margin-bottom:clamp(40px,7vh,90px)}
+.cats{display:grid;gap:14px}
+.cat{border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(8px)}
+.cat__head{
+  display:grid;grid-template-columns:minmax(0,1fr) clamp(150px,24vw,340px);
+  gap:clamp(18px,3vw,44px);align-items:stretch;
+}
+.cat__body{padding:clamp(22px,3vw,40px);display:flex;flex-direction:column;justify-content:center;gap:14px}
+.cat__meta{
+  display:flex;align-items:center;gap:14px;
+  font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-4);
+}
+.cat__meta em{color:var(--accent);font-style:normal}
+.cat__meta hr{flex:1;height:1px;border:0;background:rgba(255,255,255,.12);margin:0}
+.cat__row{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.cat__title{font-family:var(--display);font-weight:700;font-size:clamp(28px,3.6vw,58px);line-height:.98;text-transform:uppercase}
+.cat__desc{font-size:14px;line-height:1.6;color:var(--ink-3);margin:0;max-width:52ch;text-wrap:pretty}
+.cat__cover{overflow:hidden;min-height:150px}
+.cat__cover img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
+.cat:hover .cat__cover img{transform:scale(1.05)}
+
+/* the + / − control is the ONLY thing that opens a group */
+.toggle{
+  flex:none;width:44px;height:44px;display:grid;place-items:center;
+  border:1px solid var(--line-2);background:transparent;color:var(--accent);
+  font-family:var(--mono);font-size:18px;line-height:1;cursor:pointer;
+  transition:border-color .35s ease,background .35s ease;
+}
+.toggle:hover{border-color:var(--accent);background:rgba(53,196,201,.12)}
+
+.cat__panel{display:none;border-top:1px solid var(--line);padding:clamp(26px,4vw,56px) clamp(22px,3vw,40px);gap:clamp(40px,7vh,90px)}
+.cat[data-open="true"] .cat__panel{display:grid;animation:rise .6s var(--ease) both}
+
+.project{
+  display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);
+  gap:clamp(20px,4vw,60px);align-items:center;color:inherit;perspective:1200px;
+}
+.project__media{
+  overflow:hidden;aspect-ratio:16/10;background:#0B0E13;
+  transition:transform .5s var(--ease);transform-style:preserve-3d;
+}
+.project__media img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease);animation:float 9s ease-in-out infinite}
+.project:hover .project__media img{transform:scale(1.06)}
+.project__title{
+  font-family:var(--display);font-weight:700;font-size:clamp(30px,3.8vw,62px);
+  line-height:.98;text-transform:uppercase;margin-top:18px;transition:color .35s ease;
+}
+.project:hover .project__title{color:var(--accent)}
+.project__role{font-family:var(--mono);font-size:11px;color:var(--accent);margin-top:12px}
+.project__desc{font-size:15px;line-height:1.62;color:var(--ink-3);margin:16px 0 0;max-width:44ch;text-wrap:pretty}
+.project__link{
+  display:inline-flex;align-items:center;gap:9px;margin-top:22px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--ink);border-bottom:1px solid var(--line-2);padding-bottom:6px;
+}
+.project:hover .project__link{color:var(--accent);border-color:var(--accent)}
+
+/* ============================================================
+   EXPERIENCE
+   ============================================================ */
+.exp{padding-bottom:var(--section-y)}
+.job{
+  display:grid;grid-template-columns:210px minmax(0,1fr) 140px;gap:22px;
+  padding:24px 0;border-top:1px solid var(--line);align-items:baseline;
+  transition:padding-left .5s var(--ease);
+}
+.job:last-child{border-bottom:1px solid var(--line)}
+.job:hover{padding-left:16px}
+.job__when{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--ink-5)}
+.job--now .job__when{color:var(--accent)}
+.job__role{font-family:var(--display);font-weight:700;font-size:clamp(22px,2.3vw,34px);text-transform:uppercase;line-height:1.05}
+.job__org{font-size:14px;color:var(--ink-3);margin-top:5px}
+.job__type{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-4);text-align:right}
+
+/* ============================================================
+   SKILLS
+   ============================================================ */
+.skills{padding-bottom:var(--section-y)}
+.skills__grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:1px;background:var(--line);border:1px solid var(--line);
+}
+.skill{
+  background:rgba(11,14,19,.66);backdrop-filter:blur(8px);
+  padding:clamp(22px,2.4vw,34px);display:flex;flex-direction:column;gap:14px;
+  transition:background .4s ease;
+}
+.skill:hover{background:rgba(20,26,34,.86)}
+.skill__h{font-family:var(--display);font-weight:700;font-size:27px;text-transform:uppercase;line-height:1.05}
+.skill p{margin:0;font-size:14px;line-height:1.6;color:var(--ink-3);text-wrap:pretty}
+.skill__tools{display:flex;gap:8px;margin-top:auto;padding-top:12px}
+.tool{width:32px;height:32px;display:grid;place-items:center;font-family:var(--mono);font-size:11px;color:#fff}
+
+/* ============================================================
+   CONTACT
+   ============================================================ */
+.contact{padding-bottom:clamp(70px,12vh,150px)}
+.contact__card{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:clamp(34px,6vw,90px);
+  background:var(--panel);backdrop-filter:blur(10px);border:1px solid var(--line);
+  padding:clamp(26px,4vw,64px);
+}
+.contact__h{font-family:var(--display);font-weight:700;font-size:clamp(42px,5.6vw,92px);line-height:.92;margin:0;text-transform:uppercase}
+.contact__p{font-size:16px;color:var(--ink-3);margin:20px 0 30px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{
+  color:var(--ink);border:1px solid var(--line-2);padding:12px 18px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.contact__meta{
+  display:flex;flex-wrap:wrap;gap:22px;margin-top:26px;
+  font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-5);
+}
+.form{display:grid;gap:14px;align-content:start}
+.form label{display:grid;gap:7px}
+.form label span{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-4)}
+.form input,.form select,.form textarea{
+  background:rgba(6,8,11,.7);border:1px solid var(--line-2);color:var(--ink);
+  padding:13px;font-family:var(--sans);font-size:15px;outline:none;
+}
+.form input:focus,.form select:focus,.form textarea:focus{border-color:var(--accent)}
+.form textarea{resize:vertical}
+.form__row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form button{
+  background:var(--accent);color:var(--bg);border:none;padding:15px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;
+}
+.form button:hover{background:var(--accent-hi)}
+.form__note{font-family:var(--mono);font-size:10px;color:var(--ink-5)}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+.footer{border-top:1px solid var(--line);padding:clamp(40px,6vh,70px) var(--pad) 30px;background:rgba(6,8,11,.7);backdrop-filter:blur(8px)}
+.footer__grid{max-width:var(--maxw);margin:0 auto;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.4fr);gap:clamp(28px,5vw,70px)}
+.footer__brand{display:flex;gap:13px;align-items:flex-start}
+.footer__brand>span{width:9px;height:9px;border-radius:50%;background:var(--accent);margin-top:11px;flex:none}
+.footer__brand h3{font-family:var(--display);font-weight:700;font-size:28px;margin:0;text-transform:uppercase}
+.footer__brand p{font-size:14px;line-height:1.6;color:var(--ink-4);margin:8px 0 0;max-width:40ch}
+.footer__cols{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;font-size:14px}
+.footer__col{display:grid;gap:8px;align-content:start}
+.footer__col b{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-5);font-weight:400}
+.footer__col span,.footer__col a{color:var(--ink-3);overflow-wrap:anywhere}
+.footer__col a:hover{color:var(--accent)}
+.footer__base{
+  max-width:var(--maxw);margin:34px auto 0;border-top:1px solid var(--line);padding-top:20px;
+  font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-5);
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+html,body{overflow-x:hidden}
+
+@media (max-width: 900px){
+  .about__grid,
+  .cat__head,
+  .project,
+  .contact__card,
+  .footer__grid{grid-template-columns:1fr}
+  .cat__cover{min-height:180px;order:-1}
+  .job{grid-template-columns:1fr;gap:8px}
+  .job__type{text-align:left}
+  .nav__links,.nav__status{display:none}
+  .nav__burger{display:flex}
+  .cat__row{align-items:center}
+}
+@media (max-width: 620px){
+  .stats{grid-template-columns:1fr}
+  .stat{border-right:0;border-bottom:1px solid var(--line)}
+  .form__row,.footer__cols{grid-template-columns:1fr}
+  .hero{text-align:left;align-items:flex-start;justify-content:flex-start;padding-top:130px;gap:clamp(26px,5vh,44px)}
+  .hero__rule{margin-left:0}
+  .hero__lede{margin-left:0}
+  .hero__cta{justify-content:flex-start}
+}
+@media (max-width: 480px){
+  :root{--pad:16px}
+  .hero__cta{flex-direction:column;align-items:stretch}
+  .hero__cta .btn{text-align:center}
+  .cat__row{flex-wrap:wrap;row-gap:12px}
+  .cat__title{max-width:100%}
+  .toggle{margin-left:auto}
+  .skill__tools{flex-wrap:wrap}
+  .footer__brand{flex-direction:column;gap:8px}
+  .footer__brand>span{margin-top:0}
+  .contact__meta{flex-direction:column;gap:8px}
+}</style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+<div class="vignette"></div>
+<div class="progress"></div>
+
+<div class="page">
+
+  <nav class="nav">
+    <a class="nav__brand" href="#top">Komróczki Gyula</a>
+    <div class="nav__links">
+      <a href="#work">Work</a>
+      <a href="#experience">Experience</a>
+      <a href="#skills">Skills</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <div class="nav__status"><span class="dot"></span>Available</div>
+    <button class="nav__burger" id="navBurger" aria-label="Open menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#work">Work</a>
+    <a href="#experience">Experience</a>
+    <a href="#skills">Skills</a>
+    <a href="#contact">Contact</a>
+    <div class="mobile-menu__status"><span class="dot"></span>Available</div>
+  </div>
+
+  <!-- ===================== HERO ===================== -->
+  <section class="hero" id="top">
+    <div class="hero__inner">
+      <div class="hero__kicker">Senior 3D Generalist · Live Events &amp; Installations · Remote from Hungary</div>
+      <h1 class="hero__title">
+        <span>Gyula</span>
+        <span>Kom<span style="display:inline;color:var(--accent)">róczki</span></span>
+      </h1>
+      <div class="hero__rule"></div>
+      <p class="hero__lede">3D artist creating real-time visuals and 2D animation for <b>live events and installations</b> — museum experiences, brand activations, large-format displays — plus advertising and game production. Based in Szeghalom, Hungary, working remotely for Dubai.</p>
+      <div class="hero__cta">
+        <a class="btn btn--solid" href="https://www.artstation.com/crieto" target="_blank" rel="noopener">View ArtStation ↗</a>
+        <a class="btn btn--ghost" href="#contact">Get in touch</a>
+      </div>
+    </div>
+    <div class="hero__scroll">Scroll ↓</div>
+  </section>
+
+  <!-- ===================== STATS ===================== -->
+  <section class="stats">
+    <div class="stat"><div class="stat__n">9+</div><div class="stat__l">Years in production</div></div>
+    <div class="stat"><div class="stat__n">EVENTS</div><div class="stat__l">Installations &amp; activations</div></div>
+    <div class="stat"><div class="stat__n">REMOTE</div><div class="stat__l">Szeghalom, Hungary → Dubai</div></div>
+  </section>
+
+  <!-- ===================== ABOUT ===================== -->
+  <section class="about wrap" id="about">
+    <div class="eyebrow">01 — About</div>
+    <div class="about__grid">
+      <div class="about__photo reveal-mask">
+        <img src="img/portrait.jpg" alt="Portrait of Gyula Komróczki" />
+      </div>
+      <div>
+        <h2 class="about__h reveal">Real-time visuals for live events.</h2>
+        <p class="about__p reveal">Gyula's core focus is <b>live events and installations</b>: museum experiences, brand activations, and real-time visuals built for large-format displays. As a Senior 3D Generalist at Kraftwerk Design &amp; Production, he leads visual production for exhibitions and activations across the UAE — working fully remote from his home studio in Szeghalom, Hungary — then applies the same pipeline discipline to automotive shortfilms, advertising, and game production on the side.</p>
+        <div class="facts">
+          <div><div class="fact__k">Based in</div><div class="fact__v">Szeghalom, Hungary — full remote</div></div>
+          <div><div class="fact__k">Currently</div><div class="fact__v">Senior 3D Generalist / 2D Animator, Kraftwerk Design &amp; Production (Dubai, UAE)</div></div>
+          <div><div class="fact__k">Core focus</div><div class="fact__v">Live events, museum installations &amp; brand activations</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== MARQUEE ===================== -->
+  <div class="marquee">
+    <div class="marquee__track" id="marquee"></div>
+  </div>
+
+  <!-- ===================== WORK ===================== -->
+  <section class="work wrap" id="work">
+    <div class="eyebrow">02 — Selected projects</div>
+    <h2 class="h2 reveal">Events, installations &amp; production.</h2>
+    <!-- groups are generated from the PROJECTS / CATEGORIES data at the bottom of this file -->
+    <div class="cats" id="cats"></div>
+  </section>
+
+  <!-- ===================== EXPERIENCE ===================== -->
+  <section class="exp wrap" id="experience">
+    <div class="eyebrow">03 — Track record</div>
+    <h2 class="h2 reveal">Experience.</h2>
+    <div>
+      <div class="job job--now">
+        <div class="job__when">Sep 2023 — Present</div>
+        <div>
+          <div class="job__role">Senior 3D Generalist / 2D Animator</div>
+          <div class="job__org">Kraftwerk Design &amp; Production — Dubai, UAE</div>
+        </div>
+        <div class="job__type">Full-time</div>
+      </div>
+      <div class="job">
+        <div class="job__when">Dec 2021 — Sep 2023</div>
+        <div>
+          <div class="job__role">3D Artist / 2D Animator</div>
+          <div class="job__org">Kraftwerk Design &amp; Production — Dubai, UAE</div>
+        </div>
+        <div class="job__type">Freelance</div>
+      </div>
+      <div class="job">
+        <div class="job__when">Apr 2019 — Aug 2023</div>
+        <div>
+          <div class="job__role">3D Modelling / Texturing Artist</div>
+          <div class="job__org">Artery Games</div>
+        </div>
+        <div class="job__type">Freelance</div>
+      </div>
+      <div class="job">
+        <div class="job__when">May 2018 — Aug 2021</div>
+        <div>
+          <div class="job__role">3D Graphic Designer / Animator</div>
+          <div class="job__org">ENIC/NARIC Hungary, Educational Authority</div>
+        </div>
+        <div class="job__type">Full-time</div>
+      </div>
+      <div class="job">
+        <div class="job__when">Nov 2016 — Mar 2019</div>
+        <div>
+          <div class="job__role">2D Animator, VFX Artist, Modeler, Texturer</div>
+          <div class="job__org">Sunward Games</div>
+        </div>
+        <div class="job__type">Freelance</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SKILLS ===================== -->
+  <section class="skills wrap" id="skills">
+    <div class="eyebrow">04 — Toolkit</div>
+    <h2 class="h2 reveal">What I bring to a project.</h2>
+    <div class="skills__grid">
+      <div class="skill reveal">
+        <div class="skill__h">Real-time Visualization</div>
+        <p>Interactive, real-time 3D builds for installations, live events and large-format displays.</p>
+        <div class="skill__tools">
+          <span class="tool" style="background:#4A4A4A">UE</span>
+          <span class="tool" style="background:#2E6FE0">TM</span>
+        </div>
+      </div>
+      <div class="skill reveal">
+        <div class="skill__h">2D Animation &amp; Motion</div>
+        <p>Frame-by-frame animation and motion graphics for exhibitions, advertising and games.</p>
+        <div class="skill__tools">
+          <span class="tool" style="background:#7A5FE0">Ae</span>
+          <span class="tool" style="background:#E07A1F">Ai</span>
+        </div>
+      </div>
+      <div class="skill reveal">
+        <div class="skill__h">Look Development &amp; Texturing</div>
+        <p>Material, texture and lighting work that holds up in close-up render and real-time alike.</p>
+        <div class="skill__tools">
+          <span class="tool" style="background:#E8850D">Bl</span>
+          <span class="tool" style="background:#0FA3A3">SP</span>
+        </div>
+      </div>
+      <div class="skill reveal">
+        <div class="skill__h">Design &amp; Production Support</div>
+        <p>Compositing, layout and asset prep that keep the pipeline moving from concept to delivery.</p>
+        <div class="skill__tools">
+          <span class="tool" style="background:#1F6FE0">Ps</span>
+          <span class="tool" style="background:#E0507A">Fg</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== CONTACT ===================== -->
+  <section class="contact wrap" id="contact">
+    <div class="contact__card">
+      <div>
+        <div class="eyebrow">05 — Contact</div>
+        <h2 class="contact__h">Let's build<br />the next surface.</h2>
+        <p class="contact__p">Tell me about your project — I'll reply within 48 hours.</p>
+        <div class="chips">
+          <a class="chip" href="mailto:komroczki.gyula@gmail.com">Email</a>
+          <a class="chip" href="https://www.artstation.com/crieto" target="_blank" rel="noopener">ArtStation</a>
+          <a class="chip" href="https://www.linkedin.com/in/gyulakomroczki" target="_blank" rel="noopener">LinkedIn</a>
+          <a class="chip" href="https://www.instagram.com/gyula_komroczki" target="_blank" rel="noopener">Instagram</a>
+        </div>
+        <div class="contact__meta">
+          <span>Szeghalom, Hungary (remote)</span>
+          <span>Senior 3D Generalist / 2D Animator</span>
+        </div>
+      </div>
+      <form class="form" id="contactForm">
+        <label>
+          <span>Project type</span>
+          <select name="projectType">
+            <option value="">Haven't chosen yet</option>
+            <option>Live event / installation</option>
+            <option>Automotive</option>
+            <option>Advertising</option>
+            <option>Game production</option>
+            <option>Other</option>
+          </select>
+        </label>
+        <div class="form__row">
+          <label><span>Name</span><input type="text" name="name" placeholder="Full name" required /></label>
+          <label><span>Email</span><input type="email" name="email" placeholder="name@yourbusiness.com" required /></label>
+        </div>
+        <label>
+          <span>Message</span>
+          <textarea name="message" rows="4" placeholder="Briefly describe your project and what you need..." required></textarea>
+        </label>
+        <button type="submit">Send message →</button>
+        <div class="form__note">Opens your email app, addressed to komroczki.gyula@gmail.com</div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="footer">
+    <div class="footer__grid">
+      <div class="footer__brand">
+        <span></span>
+        <div>
+          <h3>Gyula Komróczki</h3>
+          <p>Real-time 3D visuals and 2D animation for live events, installations and brand activations.</p>
+        </div>
+      </div>
+      <div class="footer__cols">
+        <div class="footer__col">
+          <b>Focus</b><span>Real-time visuals</span><span>2D animation</span><span>Live events</span>
+        </div>
+        <div class="footer__col">
+          <b>Menu</b>
+          <a href="#about">About</a><a href="#experience">Experience</a><a href="#work">Selected work</a>
+        </div>
+        <div class="footer__col">
+          <b>Contact</b>
+          <a href="mailto:komroczki.gyula@gmail.com">komroczki.gyula@gmail.com</a>
+          <a href="https://www.artstation.com/crieto" target="_blank" rel="noopener">artstation.com/crieto</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer__base">© 2026 Gyula Komróczki</div>
+  </footer>
+</div>
+
+<!-- ============================================================
+     CONTENT DATA + UI
+     ============================================================ -->
+<script>
+const PROJECTS = [
+  {num:'01', tag:'Museum installation',   title:'National Aquarium — Abu Dhabi',        role:'3D / Motion — Interactive exhibition animation',      img:'img/aquarium.jpg',    href:'https://www.artstation.com/artwork/044nJ5', desc:'Interactive projection and animation for a jungle-themed exhibit at the National Aquarium Abu Dhabi.'},
+  {num:'02', tag:'Museum installation',   title:'Lullabies — A Journey Through Song',   role:'2D Animator — Sole animator, Abu Dhabi',              img:'img/lullabies.jpg',   href:'https://www.artstation.com/artwork/Dvv5RE', desc:'Sole animator responsible for all 2D animation on a museum exhibition exploring lullabies across cultures, Oct 2022 – Feb 2023.'},
+  {num:'03', tag:'Trade show stand',      title:'Dubai Municipality — Gitex Dubai',     role:'3D Motion, 2D Animation — Gitex Dubai 2022',          img:'img/gitex.jpg',       href:'https://www.artstation.com/artwork/EvvL22', desc:"3D motion design and 2D animation for the Dubai Municipality's urban-planning simulation stand at Gitex."},
+  {num:'04', tag:'Live event',            title:'Globe Soccer Awards — Dubai',          role:'3D Motion — Background projection animation',         img:'img/globesoccer.jpg', href:'https://www.artstation.com/artwork/OGGo0w', desc:'Large-scale background projection for the Globe Soccer Awards stage, set against the Dubai skyline.'},
+  {num:'05', tag:'Large-format display',  title:'Anamorphic Billboard',                 role:'3D / Motion — Real-time visual exploration',          img:'img/anamorphic.jpg',  href:'https://www.artstation.com/artwork/rJlEna', desc:'Real-time visual exploration built for large-scale anamorphic displays.'},
+  {num:'06', tag:'Automotive shortfilm',  title:'KAMManufaktur — Porsche 912 Shortfilm',role:'3D Artist — Full production',                         img:'img/porsche912.jpg',  href:'https://www.artstation.com/artwork/vDX6zE', desc:"Full 3D production for a restoration house's short film built around a classic Porsche 912."},
+  {num:'07', tag:'Game production',       title:'MotoGP 21 — Aprilia Motorcycle',       role:'3D Artist — Texturing, Artery Studios / Milestone',   img:'img/motogp.jpg',      href:'https://www.artstation.com/artwork/wJ9z1X', desc:'Texturing work on the Aprilia team motorcycle for MotoGP 21, in partnership with Milestone.'},
+  {num:'08', tag:'Personal work',         title:'Wolf Engraved Shotguns',               role:'3D Artist — Personal prop & material study',          img:'img/shotguns.jpg',    href:'https://www.artstation.com/crieto',        desc:'A personal study in hard-surface modeling and engraved metal texturing on a pair of antique double-barrel shotguns.'},
+  {num:'09', tag:'Personal work',         title:'David — Dark Gold',                    role:'3D Artist — Personal sculpt & render',                img:'img/david.jpg',       href:'https://www.artstation.com/artwork/Ny5NYJ', desc:'A reimagined classical bust, exploring material and light outside of client production.'}
+];
+
+const CATEGORIES = [
+  {key:'events', num:'A', label:'Live events & installations', cover:'img/globesoccer.jpg', items:[0,1,2,3,4],
+   desc:'Museum experiences, brand activations and real-time visuals built for large-format displays.'},
+  {key:'game',   num:'B', label:'Game production',             cover:'img/motogp.jpg',      items:[6],
+   desc:'Modelling and texturing work for shipped racing titles.'},
+  {key:'other',  num:'C', label:'Automotive & personal work',  cover:'img/porsche912.jpg',  items:[5,7,8],
+   desc:'Shortfilm production, prop studies and personal sculpts outside of client work.'}
+];
+
+const esc = (s) => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+/* ---- marquee (titles listed twice so the loop is seamless) ---- */
+document.getElementById('marquee').innerHTML =
+  Array(2).fill(PROJECTS.map(p => `<span>${esc(p.title)}</span><i>✦</i>`).join('')).join('');
+
+/* ---- work groups: closed by default, only the +/− button opens one ---- */
+const projectHTML = (p) => `
+  <a class="project" href="${p.href}" target="_blank" rel="noopener">
+    <div class="project__media reveal-mask">
+      <img src="${p.img}" alt="${esc(p.title)}" loading="lazy" />
+    </div>
+    <div class="reveal">
+      <div class="cat__meta"><em>${p.num}</em><hr /><span>${esc(p.tag)}</span></div>
+      <div class="project__title">${esc(p.title)}</div>
+      <div class="project__role">${esc(p.role)}</div>
+      <p class="project__desc">${esc(p.desc)}</p>
+      <div class="project__link">View on ArtStation ↗</div>
+    </div>
+  </a>`;
+
+document.getElementById('cats').innerHTML = CATEGORIES.map(c => `
+  <div class="cat" data-key="${c.key}" data-open="false">
+    <div class="cat__head">
+      <div class="cat__body">
+        <div class="cat__meta">
+          <em>${c.num}</em><hr />
+          <span>${c.items.length} ${c.items.length === 1 ? 'project' : 'projects'}</span>
+        </div>
+        <div class="cat__row">
+          <div class="cat__title">${esc(c.label)}</div>
+          <button class="toggle" type="button" aria-expanded="false" aria-label="Show ${esc(c.label)} projects">+</button>
+        </div>
+        <p class="cat__desc">${esc(c.desc)}</p>
+      </div>
+      <div class="cat__cover"><img src="${c.cover}" alt="${esc(c.label)}" loading="lazy" /></div>
+    </div>
+    <div class="cat__panel">${c.items.map(i => projectHTML(PROJECTS[i])).join('')}</div>
+  </div>`).join('');
+
+/* one group open at a time */
+document.querySelectorAll('.cat .toggle').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const cat = btn.closest('.cat');
+    const willOpen = cat.dataset.open !== 'true';
+    document.querySelectorAll('.cat').forEach(c => {
+      c.dataset.open = 'false';
+      const b = c.querySelector('.toggle');
+      b.textContent = '+';
+      b.setAttribute('aria-expanded', 'false');
+    });
+    if (willOpen) {
+      cat.dataset.open = 'true';
+      btn.textContent = '−';
+      btn.setAttribute('aria-expanded', 'true');
+    }
+  });
+});
+
+/* ---- mobile menu ---- */
+const navBurger = document.getElementById('navBurger');
+const mobileMenu = document.getElementById('mobileMenu');
+function closeMobileMenu(){
+  mobileMenu.classList.remove('is-open');
+  navBurger.classList.remove('is-open');
+  navBurger.setAttribute('aria-expanded', 'false');
+  document.body.style.overflow = '';
+}
+navBurger.addEventListener('click', () => {
+  const isOpen = mobileMenu.classList.toggle('is-open');
+  navBurger.classList.toggle('is-open', isOpen);
+  navBurger.setAttribute('aria-expanded', String(isOpen));
+  document.body.style.overflow = isOpen ? 'hidden' : '';
+});
+mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', closeMobileMenu));
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMobileMenu(); });
+
+/* ---- contact form → mail client ---- */
+document.getElementById('contactForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const type = f.get('projectType') || 'Not specified';
+  const subject = encodeURIComponent('New project inquiry — ' + type);
+  const body = encodeURIComponent(
+    'Name: ' + f.get('name') + '\n' +
+    'Email: ' + f.get('email') + '\n' +
+    'Project type: ' + type + '\n\nMessage:\n' + f.get('message')
+  );
+  window.location.href = 'mailto:komroczki.gyula@gmail.com?subject=' + subject + '&body=' + body;
+});
+
+/* ---- scroll-driven reveals need scroll timelines; fall back to visible ---- */
+if (!(window.CSS && CSS.supports && CSS.supports('animation-timeline', 'view()'))) {
+  document.documentElement.classList.add('no-scroll-timeline');
+}
+</script>
+
+<!-- ============================================================
+     3D BACKGROUND
+     Morphing faceted core + glowing plexus, bloom post-processing.
+     Scroll drives rotation / scale / colour shift; pointer adds parallax.
+     ============================================================ -->
+<script type="module">
+if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const [THREE, { EffectComposer }, { RenderPass }, { UnrealBloomPass }, { OutputPass }] = await Promise.all([
+    import('three'),
+    import('three/addons/postprocessing/EffectComposer.js'),
+    import('three/addons/postprocessing/RenderPass.js'),
+    import('three/addons/postprocessing/UnrealBloomPass.js'),
+    import('three/addons/postprocessing/OutputPass.js')
+  ]);
+
+  /* ---- tweakables ---- */
+  const ACCENT    = '#35C4C9';   // colour at the top of the page
+  const SECONDARY = '#C43BE8';   // colour it shifts to as you scroll
+  const INTENSITY = 1;           // overall motion multiplier
+
+  // Lighter build on phones/tablets: fewer particles, no bloom pass, capped pixel ratio.
+  const IS_MOBILE = window.matchMedia('(max-width: 900px), (pointer: coarse)').matches;
+  const PN = IS_MOBILE ? 40 : 90;
+  const DUST_N = IS_MOBILE ? 160 : 420;
+  const MAXL = IS_MOBILE ? 400 : 900;
+  const PIXEL_RATIO_CAP = IS_MOBILE ? 1.25 : 1.75;
+
+  const canvas = document.getElementById('bg');
+  const colA = new THREE.Color(ACCENT);
+  const colB = new THREE.Color(SECONDARY);
+  const live = new THREE.Color().copy(colA);
+
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, PIXEL_RATIO_CAP));
+  renderer.setSize(window.innerWidth, window.innerHeight, false);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+  camera.position.set(0, 0, 5.4);
+
+  const group = new THREE.Group();
+  scene.add(group);
+
+  /* ---- faceted core: dark body + glowing wireframe ---- */
+  const geo = new THREE.IcosahedronGeometry(1.5, 4);
+  const base = geo.attributes.position.array.slice();
+  group.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x080B10, transparent: true, opacity: 0.94 })));
+
+  const wireMat = new THREE.MeshBasicMaterial({ color: live, wireframe: true, transparent: true, opacity: 0.42, toneMapped: false });
+  const wire = new THREE.Mesh(geo, wireMat);
+  wire.scale.setScalar(1.002);
+  group.add(wire);
+
+  const shellMat = new THREE.MeshBasicMaterial({ color: live, wireframe: true, transparent: true, opacity: 0.14, toneMapped: false });
+  const shell = new THREE.Mesh(new THREE.IcosahedronGeometry(2.5, 1), shellMat);
+  group.add(shell);
+
+  /* ---- round glow sprite used by every point cloud ---- */
+  const dotCv = document.createElement('canvas');
+  dotCv.width = dotCv.height = 64;
+  const dctx = dotCv.getContext('2d');
+  const grd = dctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grd.addColorStop(0, 'rgba(255,255,255,1)');
+  grd.addColorStop(0.35, 'rgba(255,255,255,.85)');
+  grd.addColorStop(1, 'rgba(255,255,255,0)');
+  dctx.fillStyle = grd;
+  dctx.beginPath(); dctx.arc(32, 32, 32, 0, Math.PI * 2); dctx.fill();
+  const dotTex = new THREE.CanvasTexture(dotCv);
+
+  /* ---- plexus: drifting nodes + links rebuilt every frame ---- */
+  const nodes = [];
+  for (let i = 0; i < PN; i++) {
+    const r = 3.1 + Math.random() * 1.7;
+    const th = Math.random() * Math.PI * 2;
+    const ph = Math.acos(2 * Math.random() - 1);
+    nodes.push({
+      p: new THREE.Vector3(r * Math.sin(ph) * Math.cos(th), r * Math.sin(ph) * Math.sin(th), r * Math.cos(ph)),
+      sp: 0.1 + Math.random() * 0.3,
+      ph: Math.random() * 6.28
+    });
+  }
+  const plexus = new THREE.Group();
+  scene.add(plexus);
+
+  const nodePos = new Float32Array(PN * 3);
+  const nodeGeo = new THREE.BufferGeometry();
+  nodeGeo.setAttribute('position', new THREE.BufferAttribute(nodePos, 3));
+  const nodeMat = new THREE.PointsMaterial({ color: live, map: dotTex, alphaMap: dotTex, size: 0.14, transparent: true, opacity: 0.95, sizeAttenuation: true, toneMapped: false, blending: THREE.AdditiveBlending, depthWrite: false });
+  plexus.add(new THREE.Points(nodeGeo, nodeMat));
+
+  const linePos = new Float32Array(MAXL * 6);
+  const lineCol = new Float32Array(MAXL * 6);
+  const lineGeo = new THREE.BufferGeometry();
+  lineGeo.setAttribute('position', new THREE.BufferAttribute(linePos, 3));
+  lineGeo.setAttribute('color', new THREE.BufferAttribute(lineCol, 3));
+  const lineMat = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.55, toneMapped: false, blending: THREE.AdditiveBlending, depthWrite: false });
+  plexus.add(new THREE.LineSegments(lineGeo, lineMat));
+
+  /* ---- dust ---- */
+  const N = DUST_N, dpos = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) {
+    const r = 3.4 + Math.random() * 5.5;
+    const th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
+    dpos[i * 3]     = r * Math.sin(ph) * Math.cos(th);
+    dpos[i * 3 + 1] = r * Math.sin(ph) * Math.sin(th);
+    dpos[i * 3 + 2] = r * Math.cos(ph);
+  }
+  const dGeo = new THREE.BufferGeometry();
+  dGeo.setAttribute('position', new THREE.BufferAttribute(dpos, 3));
+  const dustMat = new THREE.PointsMaterial({ color: live, map: dotTex, alphaMap: dotTex, size: 0.034, transparent: true, opacity: 0.3, sizeAttenuation: true, toneMapped: false, depthWrite: false });
+  const dust = new THREE.Points(dGeo, dustMat);
+  scene.add(dust);
+
+  /* ---- bloom (skipped on mobile — the heaviest part of this scene) ---- */
+  const composer = new EffectComposer(renderer);
+  composer.setPixelRatio(Math.min(window.devicePixelRatio, PIXEL_RATIO_CAP));
+  composer.setSize(window.innerWidth, window.innerHeight);
+  composer.addPass(new RenderPass(scene, camera));
+  let bloom = null;
+  if (!IS_MOBILE) {
+    bloom = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.62, 0.5, 0.1);
+    composer.addPass(bloom);
+  }
+  composer.addPass(new OutputPass());
+
+  let mx = 0, my = 0, tmx = 0, tmy = 0, prog = 0;
+  window.addEventListener('pointermove', (e) => {
+    tmx = (e.clientX / window.innerWidth - 0.5) * 2;
+    tmy = (e.clientY / window.innerHeight - 0.5) * 2;
+  }, { passive: true });
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight, false);
+    composer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  const posAttr = geo.attributes.position;
+  const v = new THREE.Vector3();
+  const cA = new THREE.Color(), cB = new THREE.Color();
+  const clock = new THREE.Clock();
+  const LINK = 1.5;
+
+  (function tick() {
+    requestAnimationFrame(tick);
+    const t = clock.getElapsedTime();
+
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    prog += ((max > 0 ? window.scrollY / max : 0) - prog) * 0.07;
+    mx += (tmx - mx) * 0.05;
+    my += (tmy - my) * 0.05;
+
+    // morph the core
+    const amp = (0.1 + prog * 0.34) * INTENSITY;
+    for (let i = 0; i < posAttr.count; i++) {
+      const ix = i * 3;
+      v.set(base[ix], base[ix + 1], base[ix + 2]);
+      const n = Math.sin(v.x * 2.2 + t * 0.9) * Math.cos(v.y * 2.4 - t * 0.7) * Math.sin(v.z * 2.1 + t * 0.5);
+      const sc = 1 + n * amp;
+      posAttr.setXYZ(i, v.x * sc, v.y * sc, v.z * sc);
+    }
+    posAttr.needsUpdate = true;
+
+    // colour shifts with scroll depth
+    live.copy(colA).lerp(colB, Math.min(1, Math.max(0, (prog - 0.25) / 0.55)));
+    wireMat.color.copy(live);
+    shellMat.color.copy(live);
+    dustMat.color.copy(live);
+    nodeMat.color.copy(live);
+    wireMat.opacity = 0.34 + prog * 0.2;
+
+    // drift the plexus nodes
+    for (let i = 0; i < PN; i++) {
+      const nd = nodes[i];
+      const wob = Math.sin(t * nd.sp + nd.ph) * 0.22;
+      nodePos[i * 3]     = nd.p.x + wob;
+      nodePos[i * 3 + 1] = nd.p.y + Math.cos(t * nd.sp * 0.8 + nd.ph) * 0.22;
+      nodePos[i * 3 + 2] = nd.p.z + wob * 0.6;
+    }
+    nodeGeo.attributes.position.needsUpdate = true;
+
+    // rebuild the links between close nodes
+    let li = 0;
+    for (let i = 0; i < PN && li < MAXL; i++) {
+      const ax = nodePos[i * 3], ay = nodePos[i * 3 + 1], az = nodePos[i * 3 + 2];
+      for (let j = i + 1; j < PN && li < MAXL; j++) {
+        const bx = nodePos[j * 3], by = nodePos[j * 3 + 1], bz = nodePos[j * 3 + 2];
+        const dx = ax - bx, dy = ay - by, dz = az - bz;
+        const d2 = dx * dx + dy * dy + dz * dz;
+        if (d2 > LINK * LINK) continue;
+        const f = 1 - Math.sqrt(d2) / LINK;
+        const o = li * 6;
+        linePos[o] = ax; linePos[o + 1] = ay; linePos[o + 2] = az;
+        linePos[o + 3] = bx; linePos[o + 4] = by; linePos[o + 5] = bz;
+        cA.copy(live).lerp(colB, (Math.sin(t * 0.8 + i * 0.2) + 1) * 0.5).multiplyScalar(f * 1.4);
+        cB.copy(live).lerp(colA, (Math.cos(t * 0.7 + j * 0.2) + 1) * 0.5).multiplyScalar(f * 1.4);
+        lineCol[o] = cA.r; lineCol[o + 1] = cA.g; lineCol[o + 2] = cA.b;
+        lineCol[o + 3] = cB.r; lineCol[o + 4] = cB.g; lineCol[o + 5] = cB.b;
+        li++;
+      }
+    }
+    lineGeo.setDrawRange(0, li * 2);
+    lineGeo.attributes.position.needsUpdate = true;
+    lineGeo.attributes.color.needsUpdate = true;
+
+    group.rotation.y = t * 0.13 * INTENSITY + prog * 3.2 + mx * 0.5;
+    group.rotation.x = Math.sin(t * 0.17) * 0.22 + my * 0.35 - prog * 0.5;
+    shell.rotation.y = -t * 0.09;
+    shell.rotation.z = t * 0.05;
+    group.scale.setScalar(0.9 - prog * 0.26);
+    group.position.x = 1.1 * Math.sin(prog * Math.PI * 1.1) + mx * 0.25;
+    group.position.y = -prog * 0.5 - my * 0.2;
+
+    plexus.rotation.y = t * 0.035 + prog * 0.9 + mx * 0.15;
+    plexus.rotation.x = Math.sin(t * 0.12) * 0.12 + my * 0.12;
+    dust.rotation.y = -t * 0.02 + prog * 0.8;
+    dust.rotation.x = my * 0.1;
+
+    if (bloom) bloom.strength = 0.55 + Math.sin(t * 1.2) * 0.06 + prog * 0.2;
+    composer.render();
+  })();
+}
+</script>
+</body>
+</html>
